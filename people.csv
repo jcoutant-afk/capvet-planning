@@ -1,9 +1,9 @@
-name,specialities
-laureP,equine;canine
-julie,equine;canine
-anne-sophie,equine;canine
-nina,rural;canine
-bertrand,rural;canine
-geraldine,equine;canine
-jerome,rural;canine
-laureA,canine;rural
+name,competence jour,competence week end,temps partiel
+laureP,equine;canine,equine;canine,
+julie,equine;canine,equine;canine,mercredi matin
+anne-sophie,equine;canine,equine;canine,
+nina,rurale;canine,rurale;canine,
+bertrand,rurale;canine,rurale;canine,
+geraldine,equine,equine;canine,
+jerome,rurale,rurale;canine,mardi après-midi
+laureA,canine;rurale,canine,jeudi

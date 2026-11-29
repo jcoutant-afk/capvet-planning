@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Planning des week-ends 2027</title>
+  <title>Planning 2027</title>
   <style>
     :root {
       color-scheme: light;
@@ -86,11 +86,11 @@
     .timeline { width: max-content; min-width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
     .timeline th, .timeline td {
       box-sizing: border-box;
-      width: 1.9rem;
-      min-width: 1.9rem;
-      max-width: 1.9rem;
+      width: 3.2rem;
+      min-width: 3.2rem;
+      max-width: 3.2rem;
       padding: .2rem .05rem;
-      font-size: .7rem;
+      font-size: .55rem;
       text-align: center;
     }
     .timeline th:first-child, .timeline td:first-child {
@@ -108,6 +108,16 @@
     .timeline thead th:first-child { z-index: 3; }
     .timeline .timeline-assignment { font-size: .65rem; font-weight: 700; white-space: nowrap; }
     .timeline .timeline-holiday { color: #713e3e; background: #f8e2e2; font-weight: 700; }
+    .timeline .timeline-off { color: #5b6862; background: #e6ebe8; font-weight: 700; }
+    .timeline .timeline-morning-off {
+      background-image: linear-gradient(to bottom, #e6ebe8 0 50%, transparent 50%);
+    }
+    .timeline .timeline-afternoon-off {
+      background-image: linear-gradient(to bottom, transparent 0 50%, #e6ebe8 50%);
+    }
+    .timeline .timeline-public-holiday { border-top: 2px solid #c38b00; }
+    .timeline .timeline-public-holiday-worked { box-shadow: inset 0 0 0 2px #785500; }
+    .timeline-public-holiday-heading { box-shadow: inset 0 0 0 2px #c38b00; }
     .timeline .timeline-empty { color: #a4afaa; }
     .timeline-day-toggle {
       display: block;
@@ -125,33 +135,20 @@
 
     .timeline-day-toggle:hover { background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 2px #174b43; }
     .timeline-day-toggle:focus-visible { position: relative; z-index: 1; outline: 2px solid #174b43; outline-offset: -2px; }
-    .timeline-day-heading { display: grid; line-height: 1.25; }
-    .timeline-day-heading span:last-child { color: #52635d; font-size: .6rem; font-weight: 400; }
+    .timeline-day-heading { line-height: 1.25; }
     .timeline-month-start { border-left: 2px solid #8da49a; }
-    #holiday-confirmation {
-      width: min(28rem, calc(100% - 2rem));
-      border: 1px solid #aebeb8;
-      border-radius: 8px;
-      padding: 1.25rem;
-      color: #23332f;
-    }
-
-    #holiday-confirmation::backdrop { background: rgb(20 36 31 / 45%); }
-    .confirmation-actions { display: grid; gap: .6rem; margin: 1rem 0; }
-    .confirmation-actions button { text-align: left; }
-
   </style>
 </head>
 <body>
   <header>
-    <h1>Planning des week-ends 2027</h1>
-    <p class="muted">Les congés et les plannings générés sont enregistrés sur le serveur partagé de cette application.</p>
+    <h1>Planning 2027</h1>
+    <p class="muted">Les changements de jours et les plannings générés sont enregistrés sur le serveur partagé de cette application.</p>
   </header>
 
   <main>
     <section aria-labelledby="schedule-heading">
       <h2 id="schedule-heading">Planning interactif</h2>
-      <p class="muted">Cliquez sur une case de la ligne d’une personne pour choisir d’ajouter ou de supprimer un congé. Un premier congé commence le samedi et se termine le dimanche de la semaine suivante (9 jours). Les semaines consécutives suivantes commencent le lundi après la fin du congé et se terminent le dimanche (7 jours).</p>
+      <p class="muted">Cliquez sur une journée pour basculer uniquement cette date entre travaillée et non travaillée. Lorsque les cinq jours du lundi au vendredi sont marqués NT pour une personne, les deux week-ends qui les encadrent sont aussi marqués NT. Ils restent ainsi jusqu’à modification manuelle. Le bouton de génération attribue les gardes des dimanches et des jours fériés nationaux ; un dimanche marqué comme travaillé ne crée pas de garde manuelle.</p>
       <div class="month-nav" aria-label="Navigation du calendrier">
         <button id="previous-months" type="button">Mois précédent</button>
         <strong id="month-range" aria-live="polite"></strong>
@@ -159,53 +156,48 @@
         <button id="generate" type="button">Générer le planning</button>
         <button id="export-public" type="button" disabled>Télécharger la version publique</button>
       </div>
-      <p class="muted">L’export public est un fichier HTML autonome en lecture seule. Il contient les noms et les affectations des week-ends, sans les congés ni les totaux de jours travaillés. Vérifiez que ces informations peuvent être publiées.</p>
+      <p class="muted">L’export public est un fichier HTML autonome en lecture seule. Il contient les noms et les affectations des dimanches et jours fériés, sans les statuts quotidiens ni les totaux de jours travaillés. Vérifiez que ces informations peuvent être publiées.</p>
       <p id="schedule-message" class="message" role="status" aria-live="polite"></p>
       <ul id="legend" class="legend" aria-label="Légende des couleurs par personne"></ul>
       <section id="timeline-panel" aria-labelledby="timeline-heading">
         <h3 id="timeline-heading">Chronologie jour par jour</h3>
-        <p class="muted">Chaque colonne représente un jour. Les jours ouvrés sont colorés ; É = équin, C = canin, R = rural pour les gardes du week-end ; Cg = congé ; ? = planning du week-end non généré. Cliquez pour afficher les actions à confirmer. Faites défiler horizontalement pour afficher toutes les dates.</p>
+        <p class="muted">Chaque colonne représente un jour. X = repos hebdomadaire complet ; ½ = demi-journée non travaillée ; JF = jour férié sans affectation ; NT = date ponctuellement non travaillée ; E = équine, C = canine, R = rurale selon les compétences de jour ou de garde ; ? = planning des gardes non généré. Les jours fériés nationaux sont encadrés en jaune. Faites défiler horizontalement pour afficher toutes les dates.</p>
         <p id="holiday-message" class="message" role="status" aria-live="polite"></p>
         <div id="timeline" class="timeline-wrap" aria-live="polite"></div>
       </section>
       <h3>Totaux des jours travaillés (2027)</h3>
-      <p class="muted">Les jours ouvrés correspondent aux jours du lundi au vendredi hors congés enregistrés. Chaque week-end attribué compte comme deux jours travaillés.</p>
+      <p class="muted">Les jours travaillés sont comptés du lundi au samedi, hors repos hebdomadaires, dates ponctuellement non travaillées et jours fériés nationaux. Chaque personne affectée à un dimanche ou à un jour férié compte une garde et une journée travaillée ; les dates communes ne sont comptées qu’une fois.</p>
       <div class="table-wrap">
         <table aria-label="Totaux des jours travaillés par personne">
           <thead>
             <tr>
               <th scope="col">Personne</th>
-              <th scope="col">Jours ouvrés</th>
-              <th scope="col">Week-ends attribués</th>
-              <th scope="col">Total de jours travaillés</th>
+              <th scope="col">Taux hebdomadaire</th>
+              <th scope="col">Jours travaillés (lundi–samedi)</th>
+              <th scope="col">Gardes de nuit</th>
+              <th scope="col">Dimanches et jours fériés travaillés</th>
             </tr>
           </thead>
           <tbody id="workload-table"></tbody>
         </table>
       </div>
     </section>
-    <dialog id="holiday-confirmation" aria-labelledby="holiday-confirmation-title">
-      <h2 id="holiday-confirmation-title">Modifier un congé</h2>
-      <p id="holiday-confirmation-text"></p>
-      <div id="holiday-confirmation-actions" class="confirmation-actions"></div>
-      <p id="holiday-confirmation-error" class="message" role="status" aria-live="polite"></p>
-      <button id="cancel-holiday-change" type="button">Annuler</button>
-    </dialog>
   </main>
 
   <script>
     const YEAR = 2027;
-    const SPECIALITY_LABELS = { equine: "Équin", canine: "Canin", rural: "Rural" };
-    let state = { people: [], holidays: [], schedule: [] };
+    const SPECIALITY_LABELS = { equine: "Equine", canine: "Canine", rurale: "Rurale" };
+    let state = {
+      people: [],
+      public_holidays: [],
+      public_holiday_work: [],
+      day_status_overrides: [],
+      schedule: []
+    };
     let firstMonth = 0;
 
     const holidayMessage = document.getElementById("holiday-message");
     const scheduleMessage = document.getElementById("schedule-message");
-    const holidayConfirmation = document.getElementById("holiday-confirmation");
-    const holidayConfirmationText = document.getElementById("holiday-confirmation-text");
-    const holidayConfirmationActions = document.getElementById("holiday-confirmation-actions");
-    const holidayConfirmationError = document.getElementById("holiday-confirmation-error");
-    const cancelHolidayChange = document.getElementById("cancel-holiday-change");
     const legend = document.getElementById("legend");
     const timeline = document.getElementById("timeline");
     const workloadTable = document.getElementById("workload-table");
@@ -228,34 +220,29 @@
       });
     }
 
-    function holidayStartForDay(day, person) {
-      const currentHoliday = state.holidays.find(item =>
-        item.person === person && item.start_date <= day && item.end_date >= day
+    function getDayStatus(person, day, scheduleByDate) {
+      const override = state.day_status_overrides.find(item =>
+        item.person === person.name && item.day_date === day
       );
-      if (currentHoliday) return currentHoliday.start_date;
+      if (override) return override.status;
 
-      const monday = new Date(`${day}T00:00:00Z`);
-      monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
-      const previousDay = new Date(monday);
-      previousDay.setUTCDate(previousDay.getUTCDate() - 1);
-      const mondayStart = monday.toISOString().slice(0, 10);
-      const previousHolidayEndsOnSunday = state.holidays.some(item =>
-        item.person === person && item.end_date === previousDay.toISOString().slice(0, 10)
+      const date = new Date(`${day}T00:00:00Z`);
+      const weekday = date.getUTCDay();
+      const assignment = (scheduleByDate.get(day) || [])
+        .find(item => item.person === person.name);
+      const workedPublicHoliday = state.public_holiday_work.some(item =>
+        item.person === person.name && item.holiday_date === day
       );
-      if (previousHolidayEndsOnSunday) return mondayStart;
+      if (workedPublicHoliday || assignment) return "worked";
+      if (state.public_holidays.some(item => item.date === day)) return "off";
 
-      const saturday = new Date(`${day}T00:00:00Z`);
-      saturday.setUTCDate(saturday.getUTCDate() - ((saturday.getUTCDay() + 1) % 7));
-      if (saturday.getUTCFullYear() < YEAR) {
-        saturday.setTime(Date.UTC(YEAR, 0, 2));
-      }
-      return saturday.toISOString().slice(0, 10);
-    }
-
-    function holidayEndForStart(start) {
-      const end = new Date(`${start}T00:00:00Z`);
-      end.setUTCDate(end.getUTCDate() + (end.getUTCDay() === 6 ? 8 : 6));
-      return end.toISOString().slice(0, 10);
+      const weekdayMondayFirst = (weekday + 6) % 7;
+      if (
+        weekday !== 0
+        && person.off
+        && person.off.weekday === weekdayMondayFirst
+      ) return "off";
+      return "worked";
     }
 
     function makeCell(tag, text) {
@@ -293,6 +280,10 @@
       for (const current = new Date(start); current <= end; current.setUTCDate(current.getUTCDate() + 1)) {
         dates.push(current.toISOString().slice(0, 10));
       }
+      const publicHolidayByDate = new Map(state.public_holidays.map(item => [item.date, item]));
+      const publicHolidayWorkByPersonAndDate = new Map(
+        state.public_holiday_work.map(item => [JSON.stringify([item.person, item.holiday_date]), item])
+      );
       const table = document.createElement("table");
       table.className = "timeline";
       const head = document.createElement("thead");
@@ -301,16 +292,22 @@
       dates.forEach(day => {
         const heading = document.createElement("th");
         heading.scope = "col";
-        heading.title = formatDate(day, { weekday: "long" });
+        const publicHoliday = publicHolidayByDate.get(day);
+        heading.title = publicHoliday
+          ? `${formatDate(day, { weekday: "long" })} — ${publicHoliday.name}`
+          : formatDate(day, { weekday: "long" });
+        if (publicHoliday) {
+          heading.classList.add("timeline-public-holiday-heading");
+        }
         if (new Date(`${day}T00:00:00Z`).getUTCDate() === 1) {
           heading.classList.add("timeline-month-start");
         }
         const label = document.createElement("span");
         label.className = "timeline-day-heading";
-        label.append(
-          makeCell("span", formatDate(day, { day: "numeric" })),
-          makeCell("span", formatDate(day, { weekday: "short" }))
-        );
+        label.append(makeCell(
+          "span",
+          formatDate(day, { weekday: "long", month: "long", year: undefined })
+        ));
         heading.append(label);
         headerRow.append(heading);
       });
@@ -318,7 +315,7 @@
       table.append(head);
 
       const body = document.createElement("tbody");
-      const scheduleByWeekend = new Map(state.schedule.map(item => [item.weekend, item.assignments]));
+      const scheduleByDate = new Map(state.schedule.map(item => [item.date, item.assignments]));
       state.people.forEach((person, index) => {
         const row = document.createElement("tr");
         const name = document.createElement("th");
@@ -333,44 +330,84 @@
           const cell = document.createElement("td");
           const date = new Date(`${day}T00:00:00Z`);
           const weekday = date.getUTCDay();
-          const holidayStart = holidayStartForDay(day, person.name);
-          const holiday = state.holidays.find(item =>
-            item.person === person.name && item.start_date <= day && item.end_date >= day
+          const weekdayMondayFirst = (weekday + 6) % 7;
+          const publicHoliday = publicHolidayByDate.get(day);
+          const workedPublicHoliday = publicHolidayWorkByPersonAndDate.get(
+            JSON.stringify([person.name, day])
           );
-          const exactWeekHoliday = state.holidays.find(item =>
-            item.person === person.name && item.start_date === holidayStart
+          const statusOverride = state.day_status_overrides.find(item =>
+            item.person === person.name && item.day_date === day
           );
+          const assignment = (scheduleByDate.get(day) || [])
+            .find(item => item.person === person.name);
+          const dayStatus = getDayStatus(person, day, scheduleByDate);
+          const recurringOff = weekday !== 0
+            && person.off
+            && person.off.weekday === weekdayMondayFirst;
           let cellText = "";
           let cellTitle = "";
-          if (holiday) {
-            cell.className = "timeline-holiday";
-            cellText = "Cg";
-            cellTitle = `Cliquer pour choisir une action pour la semaine du ${formatDate(holidayStart)}${exactWeekHoliday ? `, congé du ${formatDate(exactWeekHoliday.start_date)} au ${formatDate(exactWeekHoliday.end_date)}` : ""}`;
-          } else if (weekday > 0 && weekday < 6) {
+          if (dayStatus === "off") {
+            if (statusOverride?.status === "off") {
+              cell.className = "timeline-holiday";
+              cellText = "NT";
+              cellTitle = `${person.name} : journée non travaillée le ${formatDate(day)}. Cliquer pour marquer cette journée travaillée.`;
+            } else if (publicHoliday) {
+              cell.className = "timeline-off";
+              cellText = "JF";
+              cellTitle = `${person.name} : jour férié non travaillé (${publicHoliday.name}). Cliquer pour marquer cette journée travaillée.`;
+            } else if (recurringOff && person.off.part === "full") {
+              cell.className = "timeline-off";
+              cellText = "X";
+              cellTitle = `${person.name} : journée non travaillée (repos hebdomadaire) le ${formatDate(day)}. Cliquer pour marquer cette journée travaillée.`;
+            } else if (recurringOff) {
+              const halfDayClass = person.off.part === "morning"
+                ? "timeline-morning-off"
+                : "timeline-afternoon-off";
+              const offPart = person.off.part === "morning" ? "matin" : "après-midi";
+              const workedPart = person.off.part === "morning" ? "après-midi" : "matin";
+              cell.className = `timeline-assignment person-color-${index % 8} ${halfDayClass}`;
+              cellText = "½";
+              cellTitle = `${person.name} : ${offPart} non travaillé, ${workedPart} travaillé le ${formatDate(day)}. Cliquer pour marquer cette journée entièrement travaillée.`;
+            } else {
+              cell.className = "timeline-holiday";
+              cellText = "NT";
+              cellTitle = `${person.name} : journée non travaillée le ${formatDate(day)}. Cliquer pour marquer cette journée travaillée.`;
+            }
+          } else if (assignment) {
+            const abbreviations = assignment.specialities
+              .map(speciality => ({ equine: "E", canine: "C", rurale: "R" })[speciality])
+              .join("");
             cell.className = `timeline-assignment person-color-${index % 8}`;
-            cellTitle = `Cliquer pour ajouter un congé à ${person.name} du ${formatDate(holidayStart)} au ${formatDate(holidayEndForStart(holidayStart))}`;
+            cellText = abbreviations;
+            cellTitle = `${person.name} : ${assignment.specialities.map(speciality => SPECIALITY_LABELS[speciality].toLowerCase()).join(", ")} le ${formatDate(day)}. Cliquer pour marquer cette journée non travaillée.`;
+          } else if (weekday !== 0) {
+            const abbreviations = person.weekday_specialities
+              .map(speciality => ({ equine: "E", canine: "C", rurale: "R" })[speciality])
+              .join("");
+            cell.className = `timeline-assignment person-color-${index % 8}`;
+            cellText = abbreviations;
+            cellTitle = `${person.name} : ${person.weekday_specialities.map(speciality => SPECIALITY_LABELS[speciality].toLowerCase()).join(", ")} le ${formatDate(day)}. Cliquer pour marquer cette journée non travaillée.`;
           } else {
-            const saturday = new Date(date);
-            if (weekday === 0) saturday.setUTCDate(saturday.getUTCDate() - 1);
-            const weekend = saturday.toISOString().slice(0, 10);
-            const assignment = (scheduleByWeekend.get(weekend) || [])
-              .find(item => item.person === person.name);
-            if (assignment) {
-              const abbreviations = assignment.specialities
-                .map(speciality => ({ equine: "É", canine: "C", rural: "R" })[speciality])
-                .join("");
-              cell.className = `timeline-assignment person-color-${index % 8}`;
-              cellText = abbreviations;
-              cellTitle = `${person.name} : ${assignment.specialities.map(speciality => SPECIALITY_LABELS[speciality].toLowerCase()).join(", ")} le ${formatDate(day)}. Cliquer pour choisir une action pour la semaine du ${formatDate(holidayStart)}.`;
-            } else if (!state.schedule.length) {
+            if (!state.schedule.length) {
               cell.className = "timeline-empty";
               cellText = "?";
-              cellTitle = `Planning des week-ends non généré pour le ${formatDate(day)}. Cliquer pour choisir une action pour la semaine du ${formatDate(holidayStart)}.`;
+              cellTitle = `Planning des gardes non généré pour le ${formatDate(day)}. Cliquer pour marquer cette journée non travaillée.`;
             } else {
               cell.className = "timeline-empty";
               cellText = "—";
-              cellTitle = `${person.name} : non attribué le ${formatDate(day)}. Cliquer pour choisir une action pour la semaine du ${formatDate(holidayStart)}.`;
+              cellTitle = `${person.name} : non attribué le ${formatDate(day)}. Cliquer pour marquer cette journée non travaillée.`;
             }
+          }
+          if (publicHoliday) {
+            cell.classList.add("timeline-public-holiday");
+            cellTitle = `${cellTitle} Jour férié national : ${publicHoliday.name}.`;
+          }
+          if (workedPublicHoliday) {
+            cell.classList.add("timeline-public-holiday-worked");
+            cellTitle = `${cellTitle} Travail déclaré pour ${person.name}.`;
+          }
+          if (statusOverride?.status === "worked") {
+            cellTitle = `${cellTitle} Statut travaillé forcé pour cette date.`;
           }
           if (date.getUTCDate() === 1) {
             cell.classList.add("timeline-month-start");
@@ -394,19 +431,20 @@
 
     function renderWorkload() {
       workloadTable.replaceChildren();
+      const formatDays = value => new Intl.NumberFormat("fr-FR", {
+        maximumFractionDigits: 1
+      }).format(value);
       state.workday_totals.forEach(total => {
         const row = document.createElement("tr");
         row.append(makeCell("th", total.person));
         row.lastElementChild.scope = "row";
-        row.append(makeCell("td", String(total.weekday_days)));
+        row.append(makeCell("td", `${total.work_percentage}%`));
+        row.append(makeCell("td", formatDays(total.weekday_days)));
         row.append(makeCell(
           "td",
-          total.assigned_weekends === null ? "Non généré" : String(total.assigned_weekends)
+          total.night_duties === null ? "Non généré" : String(total.night_duties)
         ));
-        row.append(makeCell(
-          "td",
-          total.total_days === null ? "Non généré" : String(total.total_days)
-        ));
+        row.append(makeCell("td", String(total.sundays_and_holidays_worked)));
         workloadTable.append(row);
       });
     }
@@ -420,114 +458,49 @@
     }
 
     let holidayChangePending = false;
-    function addConfirmationAction(label, action) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = label;
-      button.addEventListener("click", () => confirmHolidayAction(action));
-      holidayConfirmationActions.append(button);
-    }
-
-    function openHolidayConfirmation(person, day) {
-      const start = holidayStartForDay(day, person);
-      const end = holidayEndForStart(start);
-      const coveringHolidays = state.holidays.filter(item =>
-        item.person === person && item.start_date <= day && item.end_date >= day
-      );
-      const exactWeekHoliday = state.holidays.find(item =>
-        item.person === person && item.start_date === start
-      );
-
-      holidayConfirmationActions.replaceChildren();
-      holidayConfirmationError.textContent = "";
-      holidayConfirmationText.textContent = `Semaine sélectionnée pour ${person} : du ${formatDate(start)} au ${formatDate(end)}. Confirmez l’action souhaitée.`;
-
-      if (!exactWeekHoliday) {
-        addConfirmationAction(`Confirmer l’ajout du congé du ${formatDate(start)} au ${formatDate(end)}`, {
-          type: "add",
-          person,
-          start,
-          end,
-        });
-      }
-
-      const holidaysToRemove = exactWeekHoliday
-        ? [exactWeekHoliday, ...coveringHolidays.filter(item => item.id !== exactWeekHoliday.id)]
-        : coveringHolidays;
-      holidaysToRemove.forEach(holiday => {
-        addConfirmationAction(`Confirmer la suppression du congé du ${formatDate(holiday.start_date)} au ${formatDate(holiday.end_date)}`, {
-          type: "remove",
-          person,
-          holidayId: holiday.id,
-          start: holiday.start_date,
-          end: holiday.end_date,
-        });
-      });
-
-      holidayConfirmation.showModal();
-    }
-
-    async function confirmHolidayAction(action) {
+    async function toggleDay(personName, day) {
       if (holidayChangePending) return;
       holidayChangePending = true;
       timeline.setAttribute("aria-busy", "true");
-      holidayConfirmationError.textContent = "";
-      holidayConfirmationActions.querySelectorAll("button").forEach(button => {
-        button.disabled = true;
-      });
-      cancelHolidayChange.disabled = true;
-
       try {
-        let successMessage;
-        try {
-          if (action.type === "add") {
-            await request("/api/holidays", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ person: action.person, start: action.start })
-            });
-            successMessage = `Congé ajouté pour ${action.person}, du ${formatDate(action.start)} au ${formatDate(action.end)}. Régénérez le planning.`;
-          } else {
-            await request(`/api/holidays/${action.holidayId}`, { method: "DELETE" });
-            successMessage = `Congé de ${action.person} du ${formatDate(action.start)} au ${formatDate(action.end)} supprimé. Régénérez le planning.`;
-          }
-        } catch (error) {
-          holidayConfirmationError.textContent = error.message;
-          return;
-        }
-
-        holidayConfirmation.close();
-        try {
-          await refreshState();
-          holidayMessage.textContent = successMessage;
-        } catch (error) {
-          holidayMessage.textContent = `${successMessage} Impossible d’actualiser l’affichage : ${error.message}`;
-        }
+        const person = state.people.find(item => item.name === personName);
+        if (!person) throw new Error("Personne introuvable dans people.csv.");
+        const scheduleByDate = new Map(state.schedule.map(item => [item.date, item.assignments]));
+        const nextStatus = getDayStatus(person, day, scheduleByDate) === "off"
+          ? "worked"
+          : "off";
+        const result = await request("/api/day-status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ person: personName, date: day, status: nextStatus })
+        });
+        await refreshState();
+        holidayMessage.textContent = result.cascaded_dates.length
+          ? `${personName} ne travaille plus le ${formatDate(day)}. Les week-ends précédent et suivant sont aussi marqués NT.`
+          : nextStatus === "off"
+            ? `${personName} ne travaille plus le ${formatDate(day)}.`
+            : `Journée travaillée rétablie pour ${personName} le ${formatDate(day)}.`;
+      } catch (error) {
+        holidayMessage.textContent = error.message;
       } finally {
         holidayChangePending = false;
         timeline.removeAttribute("aria-busy");
-        holidayConfirmationActions.querySelectorAll("button").forEach(button => {
-          button.disabled = false;
-        });
-        cancelHolidayChange.disabled = false;
       }
     }
 
     timeline.addEventListener("click", event => {
       const toggle = event.target.closest(".timeline-day-toggle");
-      if (!toggle || holidayChangePending || holidayConfirmation.open) return;
+      if (!toggle || holidayChangePending) return;
       holidayMessage.textContent = "";
-      openHolidayConfirmation(toggle.dataset.person, toggle.dataset.day);
+      toggleDay(toggle.dataset.person, toggle.dataset.day);
     });
-
-    cancelHolidayChange.addEventListener("click", () => holidayConfirmation.close());
     generateButton.addEventListener("click", async () => {
       scheduleMessage.textContent = "Génération du planning…";
       generateButton.disabled = true;
       try {
         const result = await request("/api/generate", { method: "POST" });
         await refreshState();
-        scheduleMessage.textContent = `Couverture générée et enregistrée pour ${result.weekends} week-ends.`;
+        scheduleMessage.textContent = `Couverture générée pour ${result.sundays} dimanches et ${result.public_holidays} jours fériés, soit ${result.duties} dates de garde. Les dates communes ne sont attribuées qu’une fois.`;
       } catch (error) {
         scheduleMessage.textContent = error.message;
       } finally {
@@ -546,7 +519,7 @@
         const url = URL.createObjectURL(await response.blob());
         const link = document.createElement("a");
         link.href = url;
-        link.download = "planning-public-week-ends-2027.html";
+        link.download = "planning-public-2027.html";
         document.body.append(link);
         link.click();
         link.remove();
