@@ -1,0 +1,7 @@
+schedule.sqlite3-shm
+schedule.sqlite3-wal
+__pycache__/
+*.py[cod]
+
+.copilot/
+.vscode/**
